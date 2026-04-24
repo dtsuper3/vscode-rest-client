@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+.vscode-test/
+*.vsix
+*.log
+
+# Webview UI build artifacts
+webview-ui/dist/
+webview-ui/node_modules/
+
+# OS/Editor specific
+.DS_Store
+.idea/
+.env
