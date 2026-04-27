@@ -79,6 +79,7 @@ export class RequestPanel {
           case 'executeRequest':
             try {
               const { method, url, headers, params, body } = message.request;
+              const tabId = message.tabId;
               const startTime = Date.now();
               const response = await axios({
                 method,
@@ -90,19 +91,34 @@ export class RequestPanel {
               });
               const time = Date.now() - startTime;
               
+              // Extract set-cookie headers
+              const setCookieHeaders: string[] = [];
+              const rawSetCookie = response.headers['set-cookie'];
+              if (rawSetCookie) {
+                if (Array.isArray(rawSetCookie)) {
+                  setCookieHeaders.push(...rawSetCookie);
+                } else {
+                  setCookieHeaders.push(rawSetCookie);
+                }
+              }
+
               webview.postMessage({
                 command: 'response',
+                tabId,
                 data: {
                   status: response.status,
                   statusText: response.statusText,
                   headers: response.headers,
+                  setCookies: setCookieHeaders,
                   data: response.data,
-                  time
+                  time,
+                  requestUrl: url
                 }
               });
             } catch (error: any) {
               webview.postMessage({
                 command: 'responseError',
+                tabId: message.tabId,
                 error: error.message
               });
             }
@@ -114,6 +130,24 @@ export class RequestPanel {
             const savedState = this._context.workspaceState.get('restApiClientState');
             if (savedState) {
               webview.postMessage({ command: 'loadState', state: savedState });
+            }
+            return;
+          case 'importPostman':
+            try {
+              const fileUris = await vscode.window.showOpenDialog({
+                canSelectFiles: true,
+                canSelectFolders: false,
+                canSelectMany: false,
+                filters: { 'JSON Files': ['json'] },
+                title: 'Import Postman Collection'
+              });
+              if (fileUris && fileUris.length > 0) {
+                const fileContent = await vscode.workspace.fs.readFile(fileUris[0]);
+                const jsonString = Buffer.from(fileContent).toString('utf8');
+                webview.postMessage({ command: 'postmanFileContent', data: jsonString });
+              }
+            } catch (error: any) {
+              vscode.window.showErrorMessage(`Failed to import Postman collection: ${error.message}`);
             }
             return;
         }
