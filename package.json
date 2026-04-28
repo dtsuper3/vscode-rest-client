@@ -1,8 +1,15 @@
 {
-  "name": "rest-api-client",
-  "displayName": "REST API Client",
+  "name": "quick-api-client",
+  "displayName": "Quick API Client",
   "description": "A Postman-like API client for VS Code",
   "version": "0.0.1",
+  "publisher": "dtsuper3",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dtsuper3/vscode-rest-client"
+  },
+  "license": "MIT",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -14,8 +21,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "rest-api-client.open",
-        "title": "REST API Client: Open"
+        "command": "quick-api-client.open",
+        "title": "Quick API Client: Open"
       }
     ]
   },
